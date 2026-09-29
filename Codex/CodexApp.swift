@@ -40,9 +40,13 @@ struct RootView: View {
         ZStack {
             Color("LaunchBackground").ignoresSafeArea()
 
+            // The page itself fits above the keyboard (visualViewport), so SwiftUI must not resize the
+            // web view as well — that double re-layout was the main cause of jank when typing.
             WebView(model: model)
                 .ignoresSafeArea(.container, edges: .bottom)
+                .ignoresSafeArea(.keyboard)
                 .opacity(model.didLoadOnce ? 1 : 0)
+                .animation(.easeOut(duration: 0.2), value: model.didLoadOnce)
 
             if !model.didLoadOnce && model.error == nil {
                 ProgressView()

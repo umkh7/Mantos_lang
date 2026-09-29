@@ -27,6 +27,12 @@ struct WebView: UIViewRepresentable {
         webView.backgroundColor = .clear
         webView.scrollView.backgroundColor = .clear
         webView.scrollView.contentInsetAdjustmentBehavior = .never
+        // App-like feel: the page never rubber-bands or zooms as a whole; chat lists scroll inside it.
+        webView.scrollView.bounces = false
+        webView.scrollView.alwaysBounceVertical = false
+        webView.scrollView.alwaysBounceHorizontal = false
+        webView.scrollView.pinchGestureRecognizer?.isEnabled = false
+        webView.scrollView.showsHorizontalScrollIndicator = false
         if #available(iOS 16.4, *) { webView.isInspectable = true }
 
         model.webView = webView
@@ -78,6 +84,11 @@ struct WebView: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
             download.delegate = self
+        }
+
+        func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+            guard isMain(webView) else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { self.model.didLoadOnce = true }
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
