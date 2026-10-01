@@ -17,6 +17,7 @@ struct WebView: UIViewRepresentable {
         config.mediaTypesRequiringUserActionForPlayback = []
         config.applicationNameForUserAgent = "CodexApp/1.0 Mobile/15E148 Safari/604.1"
         config.preferences.javaScriptCanOpenWindowsAutomatically = true
+        config.userContentController.add(HapticBridge(), name: "u7")   // page -> light vibration on send/copy/stop
 
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
@@ -24,8 +25,9 @@ struct WebView: UIViewRepresentable {
         webView.allowsBackForwardNavigationGestures = false
         webView.allowsLinkPreview = false
         webView.isOpaque = false
-        webView.backgroundColor = .clear
-        webView.scrollView.backgroundColor = .clear
+        webView.backgroundColor = AppConfig.background
+        webView.scrollView.backgroundColor = AppConfig.background
+        webView.underPageBackgroundColor = AppConfig.background
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         // App-like feel: the page never rubber-bands or zooms as a whole; chat lists scroll inside it.
         webView.scrollView.bounces = false
@@ -231,6 +233,24 @@ struct WebView: UIViewRepresentable {
             var top = window?.rootViewController
             while let presented = top?.presentedViewController { top = presented }
             return top
+        }
+    }
+}
+
+/// Receives {haptic: "light" | "medium" | "selection"} from the page.
+final class HapticBridge: NSObject, WKScriptMessageHandler {
+    private let light = UIImpactFeedbackGenerator(style: .light)
+    private let medium = UIImpactFeedbackGenerator(style: .medium)
+    private let selection = UISelectionFeedbackGenerator()
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let body = message.body as? [String: Any], let kind = body["haptic"] as? String else { return }
+        DispatchQueue.main.async {
+            switch kind {
+            case "medium": self.medium.impactOccurred()
+            case "selection": self.selection.selectionChanged()
+            default: self.light.impactOccurred()
+            }
         }
     }
 }
