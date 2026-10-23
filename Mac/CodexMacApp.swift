@@ -100,7 +100,7 @@ struct WindowStyler: NSViewRepresentable {
             guard let w = v.window else { return }
             w.titlebarAppearsTransparent = true
             w.titleVisibility = .hidden
-            w.title = "Claude 2"
+            w.title = "Codex"
             w.tabbingMode = .disallowed
             w.backgroundColor = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? MacConfig.darkBG : MacConfig.lightBG
             w.setFrameAutosaveName("CodexMainWindow")
@@ -128,10 +128,6 @@ struct MacWebView: NSViewRepresentable {
             if(c) window.webkit.messageHandlers.u7.postMessage({bg:c}); }catch(e){} }
           new MutationObserver(send).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-skin']});
           if (document.readyState !== 'loading') send(); else document.addEventListener('DOMContentLoaded', send);
-          // name shown in the sidebar of this Mac app
-          function brand(){ document.querySelectorAll('.brand').forEach(function(b){
-            for (var n = b.lastChild; n; n = n.previousSibling) { if (n.nodeType === 3 && n.nodeValue.trim()) { if (n.nodeValue.trim() !== 'Claude') n.nodeValue = 'Claude'; return; } } }); }
-          brand(); setTimeout(brand, 300);
         })();
         """
         ucc.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
