@@ -84,3 +84,30 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1,2"
+  CodexMac:
+    type: application
+    platform: macOS
+    deploymentTarget: "13.0"
+    sources:
+      - path: Mac
+    info:
+      path: Mac/Info.plist
+      properties:
+        CFBundleDisplayName: "Codex"
+        CFBundleName: "Codex"
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.productivity
+        LSMinimumSystemVersion: "13.0"
+        NSHumanReadableCopyright: "U7"
+        NSMicrophoneUsageDescription: "Микрофон нужен для голосового ввода сообщений."
+        NSSpeechRecognitionUsageDescription: "Распознавание речи нужно, чтобы превращать голос в текст сообщения."
+        NSCameraUsageDescription: "Камера нужна, чтобы сфотографировать и отправить картинку в чат."
+    settings:
+      base:
+        PRODUCT_NAME: Codex
+        PRODUCT_BUNDLE_IDENTIFIER: com.umkh7.codex.mac
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        MACOSX_DEPLOYMENT_TARGET: "13.0"
+        ENABLE_HARDENED_RUNTIME: "NO"
+        COMBINE_HIDPI_IMAGES: "YES"

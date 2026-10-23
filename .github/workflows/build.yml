@@ -3,6 +3,7 @@ name: Build Codex (iOS)
 on:
   push:
     branches: [main]
+    paths-ignore: ['Mac/**', '.github/workflows/build-mac.yml', 'README.md']
   workflow_dispatch:
 
 permissions:
