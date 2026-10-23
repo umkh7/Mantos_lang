@@ -93,8 +93,8 @@ targets:
     info:
       path: Mac/Info.plist
       properties:
-        CFBundleDisplayName: "Codex"
-        CFBundleName: "Codex"
+        CFBundleDisplayName: "Claude 2"
+        CFBundleName: "Claude 2"
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.productivity

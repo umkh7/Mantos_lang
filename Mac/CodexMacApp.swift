@@ -100,7 +100,7 @@ struct WindowStyler: NSViewRepresentable {
             guard let w = v.window else { return }
             w.titlebarAppearsTransparent = true
             w.titleVisibility = .hidden
-            w.title = "Codex"
+            w.title = "Claude 2"
             w.tabbingMode = .disallowed
             w.backgroundColor = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? MacConfig.darkBG : MacConfig.lightBG
             w.setFrameAutosaveName("CodexMainWindow")
