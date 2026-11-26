@@ -15,7 +15,7 @@ struct WebView: UIViewRepresentable {
         config.websiteDataStore = .default()          // keeps the login between launches
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
-        config.applicationNameForUserAgent = "CodexApp/1.0 Mobile/15E148 Safari/604.1"
+        config.applicationNameForUserAgent = "CodexApp/2.1 Mobile/15E148 Safari/604.1"
         config.preferences.javaScriptCanOpenWindowsAutomatically = true
         config.userContentController.add(HapticBridge(), name: "u7")   // page -> light vibration on send/copy/stop
 
@@ -37,6 +37,10 @@ struct WebView: UIViewRepresentable {
         webView.scrollView.showsHorizontalScrollIndicator = false
         if #available(iOS 16.4, *) { webView.isInspectable = true }
 
+        webView.scrollView.contentInset = .zero
+        webView.scrollView.automaticallyAdjustsScrollIndicatorInsets = false
+        context.coordinator.pinScroll(of: webView)   // fixes the page jumping up when the keyboard opens/closes
+
         model.webView = webView
         webView.load(URLRequest(url: AppConfig.homeURL))
         return webView
@@ -52,6 +56,51 @@ struct WebView: UIViewRepresentable {
         private weak var popupController: UIViewController?
 
         init(model: WebModel) { self.model = model }
+
+        deinit { observers.forEach { NotificationCenter.default.removeObserver($0) } }
+
+        // MARK: Scroll pinning
+        // The page is an app-like layout that scrolls only inside its own lists and already resizes itself to
+        // the keyboard via visualViewport. WKWebView *also* scrolls its outer scroll view to reveal the focused
+        // field, and sometimes never scrolls back — that is the "whole screen sits shifted up" bug. While the
+        // keyboard is moving (and shortly after), the outer offset is forced back to zero.
+
+        private var offsetObservation: NSKeyValueObservation?
+        private var observers: [NSObjectProtocol] = []
+        private var pinUntil = Date.distantPast
+        private weak var pinned: WKWebView?
+
+        func pinScroll(of webView: WKWebView) {
+            pinned = webView
+            offsetObservation = webView.scrollView.observe(\.contentOffset, options: [.new]) { [weak self] sv, _ in
+                guard let self = self, Date() < self.pinUntil, sv.contentOffset != .zero else { return }
+                sv.setContentOffset(.zero, animated: false)
+            }
+            let nc = NotificationCenter.default
+            let names: [Notification.Name] = [UIResponder.keyboardWillShowNotification,
+                                              UIResponder.keyboardWillChangeFrameNotification,
+                                              UIResponder.keyboardWillHideNotification,
+                                              UIResponder.keyboardDidHideNotification,
+                                              UIApplication.didBecomeActiveNotification,
+                                              UIDevice.orientationDidChangeNotification]
+            observers = names.map { name in
+                nc.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in self?.pinNow() }
+            }
+        }
+
+        private func pinNow() {
+            pinUntil = Date().addingTimeInterval(0.8)
+            resetScroll()
+            // keyboard animation lasts ~0.25–0.5 s; reset again once it has settled
+            for delay in [0.1, 0.35, 0.7] {
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.resetScroll() }
+            }
+        }
+
+        private func resetScroll() {
+            guard let sv = pinned?.scrollView, sv.contentOffset != .zero else { return }
+            sv.setContentOffset(.zero, animated: false)
+        }
 
         private func isMain(_ webView: WKWebView) -> Bool { webView === model.webView }
 

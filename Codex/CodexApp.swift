@@ -63,7 +63,9 @@ struct RootView: View {
 
             if !model.didLoadOnce && model.error == nil {
                 ProgressView()
-                    .scaleEffect(1.3)
+                    .scaleEffect(1.2)
+                    .padding(26)
+                    .glassSurface(in: Circle())
             }
 
             if let message = model.error {
@@ -95,17 +97,62 @@ struct OfflineView: View {
                 .font(.footnote)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
-            Button(action: retry) {
-                Text("Повторить")
-                    .fontWeight(.semibold)
-                    .padding(.horizontal, 28)
-                    .padding(.vertical, 12)
-                    .background(Color.accentColor)
-                    .foregroundColor(.white)
-                    .clipShape(Capsule())
-            }
+            GlassRetryButton(action: retry)
         }
-        .padding(32)
+        .padding(28)
+        .glassSurface(in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+        .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+// MARK: - Liquid Glass (iOS 26+, built with Xcode 26). Older iOS gets a frosted-material fallback.
+
+extension View {
+    @ViewBuilder
+    func glassSurface<S: Shape>(in shape: S) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            self.glassEffect(.regular, in: shape)
+        } else {
+            self.background(.ultraThinMaterial, in: shape)
+        }
+        #else
+        self.background(.ultraThinMaterial, in: shape)
+        #endif
+    }
+}
+
+struct GlassRetryButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            Button(action: action) { label }
+                .buttonStyle(.glassProminent)
+        } else {
+            legacy
+        }
+        #else
+        legacy
+        #endif
+    }
+
+    private var label: some View {
+        Text("Повторить")
+            .fontWeight(.semibold)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 4)
+    }
+
+    private var legacy: some View {
+        Button(action: action) {
+            label
+                .padding(.vertical, 8)
+                .background(Color.accentColor)
+                .foregroundColor(.white)
+                .clipShape(Capsule())
+        }
     }
 }
