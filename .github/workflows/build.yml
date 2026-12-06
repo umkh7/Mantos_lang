@@ -2,7 +2,7 @@ name: Build Codex (iOS)
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feature/**']
     paths-ignore: ['Mac/**', '.github/workflows/build-mac.yml', 'README.md']
   workflow_dispatch:
 
@@ -12,7 +12,7 @@ permissions:
 jobs:
   build:
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -26,6 +26,17 @@ jobs:
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 
+      - name: Prepare log folder
+        run: mkdir -p ci-logs
+
+      - name: Unit tests (MantosKit)
+        id: tests
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          cd Packages/MantosKit
+          swift test 2>&1 | tee ../../ci-logs/test-mantoskit.log
+
       - name: Install XcodeGen
         run: brew install xcodegen
 
@@ -34,21 +45,23 @@ jobs:
 
       - name: Build both apps
         run: |
+          set -o pipefail
           for T in CodexGPT CodexClaude; do
             xcodebuild \
               -project Codex.xcodeproj \
-              -target $T \
+              -scheme $T \
               -configuration Release \
               -sdk iphoneos \
-              SYMROOT="$PWD/build" \
+              -destination 'generic/platform=iOS' \
+              -derivedDataPath "$PWD/dd" \
               CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-              -quiet build
+              build 2>&1 | tee "ci-logs/build-$T.log"
           done
 
       - name: Package IPAs
         run: |
           for T in CodexGPT CodexClaude; do
-            APP="build/Release-iphoneos/$T.app"
+            APP="dd/Build/Products/Release-iphoneos/$T.app"
             ls -la "$APP"
             rm -rf Payload && mkdir Payload
             cp -R "$APP" Payload/
@@ -56,6 +69,21 @@ jobs:
           done
           mv CodexGPT.ipa Codex-GPT.ipa; mv CodexClaude.ipa Codex-Claude.ipa
           ls -la *.ipa
+
+      - name: Collect error summary
+        if: always()
+        run: |
+          mkdir -p ci-logs
+          {
+            echo "run=${{ github.run_number }} sha=${{ github.sha }} ref=${{ github.ref_name }}"
+            echo "job_status=${{ job.status }}"
+            xcodebuild -version 2>&1 | head -3 || true
+            for f in ci-logs/*.log; do
+              echo "=== $f (errors) ==="
+              grep -E "error:|Error:|FAILED|failed|Fatal" "$f" | head -80 || true
+            done
+          } > ci-logs/summary.txt 2>&1 || true
+          for f in ci-logs/*.log; do tail -n 400 "$f" > "$f.tail"; rm -f "$f"; done
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
@@ -65,9 +93,43 @@ jobs:
             Codex-GPT.ipa
             Codex-Claude.ipa
 
-      - name: Publish release
+      - name: Publish release (main only)
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="build-${{ github.run_number }}"
           gh release create "$TAG" Codex-GPT.ipa Codex-Claude.ipa --title "Codex build ${{ github.run_number }}" --notes "Codex GPT (ChatGPT style) and Codex Claude (Claude style)"
+
+      # Для веток feature/**: результаты (ipa + логи) кладём в отдельную ветку ci-artifacts,
+      # основная ветка и релизы не затрагиваются.
+      - name: Publish results to ci-artifacts branch (feature branches)
+        if: always() && github.ref != 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          DIR="run-${{ github.run_number }}-${{ github.ref_name }}"
+          DIR="${DIR//\//-}"
+          mkdir -p "/tmp/ci/$DIR"
+          cp -f Codex-GPT.ipa Codex-Claude.ipa "/tmp/ci/$DIR/" 2>/dev/null || true
+          cp -f ci-logs/* "/tmp/ci/$DIR/" 2>/dev/null || true
+          git config --global user.name "github-actions"
+          git config --global user.email "actions@users.noreply.github.com"
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          if git ls-remote --exit-code --heads "$URL" ci-artifacts >/dev/null 2>&1; then
+            git clone --depth 1 --branch ci-artifacts "$URL" /tmp/repo
+          else
+            mkdir /tmp/repo && cd /tmp/repo && git init -q -b ci-artifacts && git remote add origin "$URL"
+          fi
+          cd /tmp/repo
+          cp -R "/tmp/ci/$DIR" .
+          git add -A
+          git commit -q -m "CI results: $DIR (${{ github.sha }})"
+          git push origin ci-artifacts
+
+      - name: Fail the job if unit tests failed
+        if: steps.tests.outcome == 'failure'
+        run: |
+          echo "MantosKit unit tests failed"
+          exit 1

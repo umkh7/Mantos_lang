@@ -6,8 +6,8 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: "2.1.0"
-    CURRENT_PROJECT_VERSION: "4"
+    MARKETING_VERSION: "2.2.0"
+    CURRENT_PROJECT_VERSION: "5"
     SWIFT_VERSION: "5.0"
     CODE_SIGNING_ALLOWED: "NO"
     CODE_SIGNING_REQUIRED: "NO"
@@ -15,6 +15,9 @@ settings:
     DEVELOPMENT_TEAM: ""
     ENABLE_BITCODE: "NO"
     DEAD_CODE_STRIPPING: "YES"
+packages:
+  MantosKit:
+    path: Packages/MantosKit
 targets:
   CodexGPT:
     type: application
@@ -22,6 +25,8 @@ targets:
     sources:
       - path: Codex
       - path: Skins/GPT
+    dependencies:
+      - package: MantosKit
     info:
       path: Skins/GPT/Info.plist
       properties:
@@ -56,6 +61,8 @@ targets:
     sources:
       - path: Codex
       - path: Skins/Claude
+    dependencies:
+      - package: MantosKit
     info:
       path: Skins/Claude/Info.plist
       properties:

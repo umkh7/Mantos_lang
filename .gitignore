@@ -4,3 +4,8 @@ Payload/
 *.ipa
 DerivedData/
 .DS_Store
+.build/
+ci-logs/
+dd/
+*.xcuserstate
+Package.resolved

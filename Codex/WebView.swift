@@ -293,7 +293,13 @@ final class HapticBridge: NSObject, WKScriptMessageHandler {
     private let selection = UISelectionFeedbackGenerator()
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard let body = message.body as? [String: Any], let kind = body["haptic"] as? String else { return }
+        guard let body = message.body as? [String: Any] else { return }
+        // Страница может открыть раздел Mantos: webkit.messageHandlers.u7.postMessage({open: "mantos"})
+        if (body["open"] as? String) == "mantos" {
+            DispatchQueue.main.async { NotificationCenter.default.post(name: .openMantos, object: nil) }
+            return
+        }
+        guard let kind = body["haptic"] as? String else { return }
         DispatchQueue.main.async {
             switch kind {
             case "medium": self.medium.impactOccurred()

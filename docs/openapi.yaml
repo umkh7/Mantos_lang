@@ -1,0 +1,575 @@
+openapi: 3.0.3
+info:
+  title: Mantos Dev AI Gateway
+  version: "1.0"
+  description: |
+    Контракт между iOS-приложением и шлюзом Mantos. Подробности, пояснения и требования
+    безопасности — в docs/MANTOS_API.md. Авторизация везде: `Authorization: Bearer <ключ>`.
+servers:
+  - url: https://mantos.example.com/api
+    description: Base URL задаёт пользователь в настройках приложения (только HTTPS)
+security:
+  - bearer: []
+tags:
+  - name: system
+  - name: chat
+  - name: work
+  - name: uploads
+paths:
+  /v1/health:
+    get:
+      tags: [system]
+      operationId: getHealth
+      summary: Доступность, права ключа, лимиты
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Health" } } } }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/models:
+    get:
+      tags: [chat]
+      operationId: listModels
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ModelList" } } } }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/system/stats:
+    get:
+      tags: [system]
+      operationId: getStats
+      summary: GPU, CPU, RAM, диск, доступность модели (null, если датчик недоступен)
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Stats" } } } }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/chat/completions:
+    post:
+      tags: [chat]
+      operationId: chatCompletions
+      summary: "Чат; при stream=true — SSE с чанками OpenAI-формата и завершающим `data: [DONE]`"
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ChatRequest" } } }
+      responses:
+        "200":
+          description: JSON (stream=false) или поток text/event-stream (stream=true)
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/ChatCompletion" } }
+            text/event-stream: { schema: { type: string, description: "строки `data: <ChatChunk JSON>` и `data: [DONE]`" } }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/uploads:
+    post:
+      tags: [uploads]
+      operationId: createUpload
+      parameters: [ { $ref: "#/components/parameters/IdempotencyKey" } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/UploadCreate" } } }
+      responses:
+        "201": { description: Создано, content: { application/json: { schema: { $ref: "#/components/schemas/Upload" } } } }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/uploads/{upload_id}:
+    parameters: [ { name: upload_id, in: path, required: true, schema: { type: string } } ]
+    get:
+      tags: [uploads]
+      operationId: getUpload
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Upload" } } } }
+        default: { $ref: "#/components/responses/Error" }
+    put:
+      tags: [uploads]
+      operationId: putUploadChunk
+      parameters:
+        - { name: Upload-Offset, in: header, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content: { application/octet-stream: { schema: { type: string, format: binary } } }
+      responses:
+        "200": { description: Принято, content: { application/json: { schema: { $ref: "#/components/schemas/UploadOffset" } } } }
+        "409": { description: Смещение не совпало; в теле текущее, content: { application/json: { schema: { $ref: "#/components/schemas/UploadOffset" } } } }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/uploads/{upload_id}/complete:
+    parameters: [ { name: upload_id, in: path, required: true, schema: { type: string } } ]
+    post:
+      tags: [uploads]
+      operationId: completeUpload
+      responses:
+        "201": { description: Файл создан, content: { application/json: { schema: { $ref: "#/components/schemas/FileObject" } } } }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/files/{file_id}:
+    parameters: [ { name: file_id, in: path, required: true, schema: { type: string } } ]
+    get:
+      tags: [uploads]
+      operationId: getFile
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/FileObject" } } } }
+        default: { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [uploads]
+      operationId: deleteFile
+      responses:
+        "204": { description: Удалено }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/work/workspaces:
+    get:
+      tags: [work]
+      operationId: listWorkspaces
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/WorkspaceList" } } } }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/work/queue:
+    get:
+      tags: [work]
+      operationId: getQueue
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/QueueInfo" } } } }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/work/jobs:
+    get:
+      tags: [work]
+      operationId: listJobs
+      parameters:
+        - { name: status, in: query, schema: { type: string }, description: "queued,running,… через запятую" }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 30 } }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: updated_after, in: query, schema: { type: string, format: date-time } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/JobList" } } } }
+        default: { $ref: "#/components/responses/Error" }
+    post:
+      tags: [work]
+      operationId: createJob
+      parameters: [ { $ref: "#/components/parameters/IdempotencyKey" } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/JobCreate" } } }
+      responses:
+        "202": { description: Принято, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/work/jobs/{job_id}:
+    parameters: [ { $ref: "#/components/parameters/JobId" } ]
+    get:
+      tags: [work]
+      operationId: getJob
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/work/jobs/{job_id}/cancel:
+    parameters: [ { $ref: "#/components/parameters/JobId" } ]
+    post:
+      tags: [work]
+      operationId: cancelJob
+      summary: Идемпотентная остановка; завершённый job возвращается как есть
+      responses:
+        "200": { description: Уже завершён или отменён, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } }
+        "202": { description: Останавливается, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/work/jobs/{job_id}/events:
+    parameters: [ { $ref: "#/components/parameters/JobId" } ]
+    get:
+      tags: [work]
+      operationId: listJobEvents
+      parameters:
+        - { name: after, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 500 } }
+        - { name: types, in: query, schema: { type: string }, description: "log,status,… через запятую" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/EventPage" } } } }
+        "410": { description: events_expired, content: { application/json: { schema: { $ref: "#/components/schemas/ErrorEnvelope" } } } }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/work/jobs/{job_id}/stream:
+    parameters: [ { $ref: "#/components/parameters/JobId" } ]
+    get:
+      tags: [work]
+      operationId: streamJobEvents
+      summary: "SSE; `id:` = seq; переподключение с Last-Event-ID или ?after="
+      parameters:
+        - { name: after, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: Last-Event-ID, in: header, schema: { type: integer } }
+      responses:
+        "200":
+          description: "Поток событий; в конце `event: end`"
+          content: { text/event-stream: { schema: { type: string, description: "`data:` = Event JSON" } } }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/work/jobs/{job_id}/changes:
+    parameters: [ { $ref: "#/components/parameters/JobId" } ]
+    get:
+      tags: [work]
+      operationId: getChanges
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Changes" } } } }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/work/jobs/{job_id}/diff:
+    parameters: [ { $ref: "#/components/parameters/JobId" } ]
+    get:
+      tags: [work]
+      operationId: getFileDiff
+      parameters: [ { name: path, in: query, required: true, schema: { type: string } } ]
+      responses:
+        "200": { description: unified diff одного файла, content: { text/x-diff: { schema: { type: string } } } }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/work/jobs/{job_id}/patch:
+    parameters: [ { $ref: "#/components/parameters/JobId" } ]
+    get:
+      tags: [work]
+      operationId: getPatch
+      responses:
+        "200": { description: полный patch для git apply, content: { text/x-diff: { schema: { type: string } } } }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/work/jobs/{job_id}/tests:
+    parameters: [ { $ref: "#/components/parameters/JobId" } ]
+    get:
+      tags: [work]
+      operationId: getTests
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/TestRuns" } } } }
+        default: { $ref: "#/components/responses/Error" }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+  parameters:
+    JobId: { name: job_id, in: path, required: true, schema: { type: string } }
+    IdempotencyKey: { name: Idempotency-Key, in: header, required: false, schema: { type: string, format: uuid } }
+  responses:
+    Error:
+      description: Ошибка
+      content: { application/json: { schema: { $ref: "#/components/schemas/ErrorEnvelope" } } }
+  schemas:
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            request_id: { type: string }
+            retry_after: { type: integer, nullable: true }
+    Limits:
+      type: object
+      properties:
+        max_prompt_chars: { type: integer }
+        max_file_bytes: { type: integer, format: int64 }
+        max_files_per_request: { type: integer }
+        max_total_upload_bytes: { type: integer, format: int64 }
+        max_context_chars: { type: integer }
+        max_concurrent_jobs: { type: integer }
+        max_queue_length: { type: integer }
+    ModelState:
+      type: object
+      required: [name, available]
+      properties:
+        name: { type: string }
+        available: { type: boolean }
+        loaded: { type: boolean, nullable: true }
+        latency_ms: { type: integer, nullable: true }
+        checked_at: { type: string, format: date-time, nullable: true }
+    Health:
+      type: object
+      required: [status, api_version, model, scopes]
+      properties:
+        status: { type: string, enum: [ok, degraded, down] }
+        api_version: { type: string }
+        server_time: { type: string, format: date-time }
+        model: { $ref: "#/components/schemas/ModelState" }
+        work:
+          type: object
+          properties:
+            enabled: { type: boolean }
+            agent: { type: string, nullable: true }
+        scopes: { type: array, items: { type: string, enum: [chat, work, stats] } }
+        limits: { $ref: "#/components/schemas/Limits" }
+    ModelList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            required: [id]
+            properties:
+              id: { type: string }
+              name: { type: string }
+              context_length: { type: integer, nullable: true }
+              capabilities: { type: array, items: { type: string } }
+    Stats:
+      type: object
+      properties:
+        ts: { type: string, format: date-time }
+        gpu:
+          type: object
+          nullable: true
+          properties:
+            name: { type: string, nullable: true }
+            utilization_pct: { type: number, nullable: true }
+            memory_used_mb: { type: number, nullable: true }
+            memory_total_mb: { type: number, nullable: true }
+            temperature_c: { type: number, nullable: true }
+            power_w: { type: number, nullable: true }
+        cpu:
+          type: object
+          nullable: true
+          properties:
+            utilization_pct: { type: number, nullable: true }
+            load1: { type: number, nullable: true }
+        ram:
+          type: object
+          nullable: true
+          properties:
+            used_mb: { type: number, nullable: true }
+            total_mb: { type: number, nullable: true }
+        disk:
+          type: object
+          nullable: true
+          properties:
+            label: { type: string, nullable: true }
+            used_gb: { type: number, nullable: true }
+            total_gb: { type: number, nullable: true }
+        model: { $ref: "#/components/schemas/ModelState" }
+        ollama_tunnel:
+          type: object
+          nullable: true
+          properties:
+            reachable: { type: boolean }
+        queue:
+          type: object
+          nullable: true
+          properties:
+            running: { type: integer }
+            queued: { type: integer }
+    ChatMessage:
+      type: object
+      required: [role, content]
+      properties:
+        role: { type: string, enum: [system, user, assistant] }
+        content: { type: string }
+        file_ids: { type: array, items: { type: string } }
+    ChatRequest:
+      type: object
+      required: [model, messages]
+      properties:
+        model: { type: string }
+        messages: { type: array, items: { $ref: "#/components/schemas/ChatMessage" } }
+        stream: { type: boolean, default: false }
+        temperature: { type: number }
+        top_p: { type: number }
+        max_tokens: { type: integer }
+        stop: { type: array, items: { type: string } }
+    Usage:
+      type: object
+      properties:
+        prompt_tokens: { type: integer }
+        completion_tokens: { type: integer }
+        total_tokens: { type: integer }
+    ChatCompletion:
+      type: object
+      properties:
+        id: { type: string }
+        object: { type: string, enum: [chat.completion] }
+        created: { type: integer }
+        model: { type: string }
+        choices:
+          type: array
+          items:
+            type: object
+            properties:
+              index: { type: integer }
+              message: { $ref: "#/components/schemas/ChatMessage" }
+              finish_reason: { type: string, nullable: true }
+        usage: { $ref: "#/components/schemas/Usage" }
+    ChatChunk:
+      type: object
+      properties:
+        id: { type: string }
+        object: { type: string, enum: [chat.completion.chunk] }
+        created: { type: integer }
+        model: { type: string }
+        choices:
+          type: array
+          items:
+            type: object
+            properties:
+              index: { type: integer }
+              delta:
+                type: object
+                properties:
+                  role: { type: string, nullable: true }
+                  content: { type: string, nullable: true }
+              finish_reason: { type: string, nullable: true }
+        usage: { $ref: "#/components/schemas/Usage" }
+    UploadCreate:
+      type: object
+      required: [filename, bytes, purpose]
+      properties:
+        filename: { type: string }
+        bytes: { type: integer, format: int64 }
+        purpose: { type: string, enum: [chat, work] }
+        sha256: { type: string, nullable: true }
+    Upload:
+      type: object
+      required: [upload_id, offset]
+      properties:
+        upload_id: { type: string }
+        chunk_size: { type: integer, nullable: true }
+        offset: { type: integer, format: int64 }
+        bytes: { type: integer, format: int64, nullable: true }
+    UploadOffset:
+      type: object
+      required: [offset]
+      properties:
+        offset: { type: integer, format: int64 }
+    FileObject:
+      type: object
+      required: [id, filename, bytes]
+      properties:
+        id: { type: string }
+        filename: { type: string }
+        bytes: { type: integer, format: int64 }
+        sha256: { type: string, nullable: true }
+        purpose: { type: string }
+        created_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time, nullable: true }
+    TestProfile:
+      type: object
+      required: [id, title]
+      properties:
+        id: { type: string }
+        title: { type: string }
+    Workspace:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        test_profiles: { type: array, items: { $ref: "#/components/schemas/TestProfile" } }
+        default_test_profile: { type: string, nullable: true }
+    WorkspaceList:
+      type: object
+      properties:
+        data: { type: array, items: { $ref: "#/components/schemas/Workspace" } }
+    QueueInfo:
+      type: object
+      properties:
+        running: { type: integer }
+        queued: { type: integer }
+        max_concurrent: { type: integer }
+        max_queue_length: { type: integer }
+    JobStatus:
+      type: string
+      enum: [queued, running, stopping, succeeded, failed, cancelled]
+    JobError:
+      type: object
+      properties:
+        code: { type: string }
+        message: { type: string }
+    TestCounts:
+      type: object
+      properties:
+        passed: { type: integer }
+        failed: { type: integer }
+        skipped: { type: integer }
+    JobStats:
+      type: object
+      properties:
+        files_changed: { type: integer }
+        additions: { type: integer }
+        deletions: { type: integer }
+        tests: { $ref: "#/components/schemas/TestCounts" }
+    Job:
+      type: object
+      required: [id, status, created_at, last_seq]
+      properties:
+        id: { type: string }
+        title: { type: string, nullable: true }
+        status: { $ref: "#/components/schemas/JobStatus" }
+        phase: { type: string, nullable: true, enum: [planning, editing, testing, finalizing] }
+        workspace: { type: string, nullable: true }
+        test_profile: { type: string, nullable: true }
+        branch: { type: string, nullable: true }
+        queue_position: { type: integer, nullable: true }
+        created_at: { type: string, format: date-time }
+        started_at: { type: string, format: date-time, nullable: true }
+        finished_at: { type: string, format: date-time, nullable: true }
+        last_seq: { type: integer }
+        summary: { type: string, nullable: true }
+        error: { $ref: "#/components/schemas/JobError" }
+        stats: { $ref: "#/components/schemas/JobStats" }
+    JobList:
+      type: object
+      required: [data]
+      properties:
+        data: { type: array, items: { $ref: "#/components/schemas/Job" } }
+        next_cursor: { type: string, nullable: true }
+        server_time: { type: string, format: date-time }
+    JobCreate:
+      type: object
+      description: Нужно ровно одно из prompt / prompt_file_id
+      properties:
+        title: { type: string, nullable: true }
+        prompt: { type: string, nullable: true }
+        prompt_file_id: { type: string, nullable: true }
+        file_ids: { type: array, items: { type: string } }
+        workspace: { type: string, nullable: true }
+        test_profile: { type: string, nullable: true }
+    Event:
+      type: object
+      required: [seq, ts, type, data]
+      properties:
+        seq: { type: integer }
+        ts: { type: string, format: date-time }
+        type: { type: string, enum: [status, phase, log, message, file_change, test_result, test_summary, error, done] }
+        data: { type: object, additionalProperties: true }
+    EventPage:
+      type: object
+      required: [data, last_seq]
+      properties:
+        data: { type: array, items: { $ref: "#/components/schemas/Event" } }
+        last_seq: { type: integer }
+        job_status: { $ref: "#/components/schemas/JobStatus" }
+        has_more: { type: boolean }
+    FileChange:
+      type: object
+      required: [path, change]
+      properties:
+        path: { type: string }
+        old_path: { type: string, nullable: true }
+        change: { type: string, enum: [added, modified, deleted, renamed] }
+        additions: { type: integer }
+        deletions: { type: integer }
+        binary: { type: boolean }
+        diff: { type: string, nullable: true }
+        diff_truncated: { type: boolean }
+    Changes:
+      type: object
+      required: [files]
+      properties:
+        files: { type: array, items: { $ref: "#/components/schemas/FileChange" } }
+        total_additions: { type: integer }
+        total_deletions: { type: integer }
+    TestCase:
+      type: object
+      required: [name, outcome]
+      properties:
+        name: { type: string }
+        outcome: { type: string, enum: [passed, failed, skipped, error] }
+        duration_ms: { type: integer, nullable: true }
+        message: { type: string, nullable: true }
+    TestRun:
+      type: object
+      required: [profile, status]
+      properties:
+        profile: { type: string }
+        status: { type: string, enum: [passed, failed, error] }
+        passed: { type: integer }
+        failed: { type: integer }
+        skipped: { type: integer }
+        duration_ms: { type: integer, nullable: true }
+        exit_code: { type: integer, nullable: true }
+        started_at: { type: string, format: date-time, nullable: true }
+        cases: { type: array, items: { $ref: "#/components/schemas/TestCase" } }
+        output_tail: { type: string, nullable: true }
+    TestRuns:
+      type: object
+      required: [runs]
+      properties:
+        runs: { type: array, items: { $ref: "#/components/schemas/TestRun" } }
+

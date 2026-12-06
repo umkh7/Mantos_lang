@@ -48,6 +48,7 @@ final class WebModel: ObservableObject {
 struct RootView: View {
     @StateObject private var model = WebModel()
     @Environment(\.scenePhase) private var scenePhase
+    @State private var showMantos = false
 
     var body: some View {
         ZStack {
@@ -72,7 +73,21 @@ struct RootView: View {
                 OfflineView(message: message) { model.reload() }
                     .background(Color(AppConfig.background).ignoresSafeArea())
             }
+
+            // Mantos Dev AI: маленькая ручка у правого края. Вид и работа панели не меняются.
+            if model.didLoadOnce && model.error == nil {
+                HStack {
+                    Spacer()
+                    MantosHandle { showMantos = true }
+                        .padding(.trailing, 2)
+                }
+                .offset(y: 40)
+            }
         }
+        .fullScreenCover(isPresented: $showMantos) {
+            MantosRootView(close: { showMantos = false })
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .openMantos)) { _ in showMantos = true }
         .onChange(of: scenePhase) { phase in
             // Back from the background: if iOS threw the page away, bring it back.
             if phase == .active, let wv = model.webView, wv.url == nil || model.error != nil {
