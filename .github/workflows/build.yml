@@ -1,4 +1,5 @@
 name: Build Codex (iOS)
+# Public repository: GitHub-hosted runners are free.
 
 on:
   push:
