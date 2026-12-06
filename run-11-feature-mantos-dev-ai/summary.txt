@@ -1,0 +1,25 @@
+run=11 sha=078e61c0dd8bfe0e07b107e307e8f9ed581f166c ref=feature/mantos-dev-ai
+job_status=success
+Xcode 26.6
+Build version 17F113
+=== ci-logs/build-CodexClaude.log (errors) ===
+=== ci-logs/build-CodexGPT.log (errors) ===
+=== ci-logs/test-mantoskit.log (errors) ===
+/Users/runner/work/Mantos_lang/Mantos_lang/Packages/MantosKit/Tests/MantosKitTests/WorkTests.swift:235:57: warning: reference to captured var 'failed' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+235 |                 if let f = failOnceAtOffset, f == off, !failed { failed = true; throw MantosError.unreachable("обрыв") }
+    |                                                         `- warning: reference to captured var 'failed' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+/Users/runner/work/Mantos_lang/Mantos_lang/Packages/MantosKit/Tests/MantosKitTests/WorkTests.swift:235:66: warning: mutation of captured var 'failed' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+235 |                 if let f = failOnceAtOffset, f == off, !failed { failed = true; throw MantosError.unreachable("обрыв") }
+    |                                                                  `- warning: mutation of captured var 'failed' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+235 |                 if let f = failOnceAtOffset, f == off, !failed { failed = true; throw MantosError.unreachable("обрыв") }
+235 |                 if let f = failOnceAtOffset, f == off, !failed { failed = true; throw MantosError.unreachable("обрыв") }
+/Users/runner/work/Mantos_lang/Mantos_lang/Packages/MantosKit/Tests/MantosKitTests/WorkTests.swift:235:57: warning: reference to captured var 'failed' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+235 |                 if let f = failOnceAtOffset, f == off, !failed { failed = true; throw MantosError.unreachable("обрыв") }
+    |                                                         `- warning: reference to captured var 'failed' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+/Users/runner/work/Mantos_lang/Mantos_lang/Packages/MantosKit/Tests/MantosKitTests/WorkTests.swift:235:66: warning: mutation of captured var 'failed' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+235 |                 if let f = failOnceAtOffset, f == off, !failed { failed = true; throw MantosError.unreachable("обрыв") }
+    |                                                                  `- warning: mutation of captured var 'failed' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+235 |                 if let f = failOnceAtOffset, f == off, !failed { failed = true; throw MantosError.unreachable("обрыв") }
+235 |                 if let f = failOnceAtOffset, f == off, !failed { failed = true; throw MantosError.unreachable("обрыв") }
+Test Case '-[MantosKitTests.JobFollowerTests testEventsExpiredIsFatal]' started.
+Test Case '-[MantosKitTests.JobFollowerTests testEventsExpiredIsFatal]' passed (0.038 seconds).

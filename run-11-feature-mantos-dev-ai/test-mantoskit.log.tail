@@ -1,0 +1,400 @@
+
+/Users/runner/work/Mantos_lang/Mantos_lang/Packages/MantosKit/Tests/MantosKitTests/WorkTests.swift:63:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 61 |         lock.lock()
+ 62 |         let i = min(pageIndex, pages.count - 1); pageIndex += 1
+ 63 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 64 |         return try pages[i](after)
+ 65 |     }
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+
+/Users/runner/work/Mantos_lang/Mantos_lang/Packages/MantosKit/Tests/MantosKitTests/WorkTests.swift:164:26: warning: mutation of captured var 'n' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+162 |         let lock = NSLock()
+163 |         src.pages = [{ _ in
+164 |             lock.lock(); n += 1; let k = n; lock.unlock()
+    |                          `- warning: mutation of captured var 'n' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+165 |             if k < 8 { return page([], status: .running) }
+166 |             return page([event(1), event(2, "done", .object(["status": .string("succeeded")]))], status: .succeeded)
+
+/Users/runner/work/Mantos_lang/Mantos_lang/Packages/MantosKit/Tests/MantosKitTests/WorkTests.swift:164:42: warning: reference to captured var 'n' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+162 |         let lock = NSLock()
+163 |         src.pages = [{ _ in
+164 |             lock.lock(); n += 1; let k = n; lock.unlock()
+    |                                          `- warning: reference to captured var 'n' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+165 |             if k < 8 { return page([], status: .running) }
+166 |             return page([event(1), event(2, "done", .object(["status": .string("succeeded")]))], status: .succeeded)
+
+/Users/runner/work/Mantos_lang/Mantos_lang/Packages/MantosKit/Tests/MantosKitTests/WorkTests.swift:227:39: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+225 |         let lock = NSLock()
+226 |         t.sendHandler = { req in
+227 |             lock.lock(); defer { lock.unlock() }
+    |                                       `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+228 |             let path = req.url.path
+229 |             if req.method == "POST" && path.hasSuffix("/v1/uploads") {
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+
+/Users/runner/work/Mantos_lang/Mantos_lang/Packages/MantosKit/Tests/MantosKitTests/WorkTests.swift:227:18: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+225 |         let lock = NSLock()
+226 |         t.sendHandler = { req in
+227 |             lock.lock(); defer { lock.unlock() }
+    |                  `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+228 |             let path = req.url.path
+229 |             if req.method == "POST" && path.hasSuffix("/v1/uploads") {
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/Mantos_lang/Mantos_lang/Packages/MantosKit/Tests/MantosKitTests/WorkTests.swift:235:57: warning: reference to captured var 'failed' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+233 |             if req.method == "PUT" {
+234 |                 let off = Int64(req.headers["Upload-Offset"] ?? "-1") ?? -1
+235 |                 if let f = failOnceAtOffset, f == off, !failed { failed = true; throw MantosError.unreachable("обрыв") }
+    |                                                         `- warning: reference to captured var 'failed' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+236 |                 if conflictOnce && !conflicted && off > 0 {
+237 |                     conflicted = true
+
+/Users/runner/work/Mantos_lang/Mantos_lang/Packages/MantosKit/Tests/MantosKitTests/WorkTests.swift:235:66: warning: mutation of captured var 'failed' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+233 |             if req.method == "PUT" {
+234 |                 let off = Int64(req.headers["Upload-Offset"] ?? "-1") ?? -1
+235 |                 if let f = failOnceAtOffset, f == off, !failed { failed = true; throw MantosError.unreachable("обрыв") }
+    |                                                                  `- warning: mutation of captured var 'failed' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+236 |                 if conflictOnce && !conflicted && off > 0 {
+237 |                     conflicted = true
+
+/Users/runner/work/Mantos_lang/Mantos_lang/Packages/MantosKit/Tests/MantosKitTests/WorkTests.swift:236:37: warning: reference to captured var 'conflicted' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+234 |                 let off = Int64(req.headers["Upload-Offset"] ?? "-1") ?? -1
+235 |                 if let f = failOnceAtOffset, f == off, !failed { failed = true; throw MantosError.unreachable("обрыв") }
+236 |                 if conflictOnce && !conflicted && off > 0 {
+    |                                     `- warning: reference to captured var 'conflicted' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+237 |                     conflicted = true
+238 |                     return MockTransport.json(409, #"{"offset":\#(stored.count)}"#)
+
+/Users/runner/work/Mantos_lang/Mantos_lang/Packages/MantosKit/Tests/MantosKitTests/WorkTests.swift:237:21: warning: mutation of captured var 'conflicted' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+235 |                 if let f = failOnceAtOffset, f == off, !failed { failed = true; throw MantosError.unreachable("обрыв") }
+236 |                 if conflictOnce && !conflicted && off > 0 {
+237 |                     conflicted = true
+    |                     `- warning: mutation of captured var 'conflicted' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+238 |                     return MockTransport.json(409, #"{"offset":\#(stored.count)}"#)
+239 |                 }
+
+/Users/runner/work/Mantos_lang/Mantos_lang/Packages/MantosKit/Tests/MantosKitTests/WorkTests.swift:238:67: warning: reference to captured var 'stored' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+236 |                 if conflictOnce && !conflicted && off > 0 {
+237 |                     conflicted = true
+238 |                     return MockTransport.json(409, #"{"offset":\#(stored.count)}"#)
+    |                                                                   `- warning: reference to captured var 'stored' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+239 |                 }
+240 |                 guard off == Int64(stored.count) else { return MockTransport.json(409, #"{"offset":\#(stored.count)}"#) }
+
+/Users/runner/work/Mantos_lang/Mantos_lang/Packages/MantosKit/Tests/MantosKitTests/WorkTests.swift:240:36: warning: reference to captured var 'stored' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+238 |                     return MockTransport.json(409, #"{"offset":\#(stored.count)}"#)
+239 |                 }
+240 |                 guard off == Int64(stored.count) else { return MockTransport.json(409, #"{"offset":\#(stored.count)}"#) }
+    |                                    `- warning: reference to captured var 'stored' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+241 |                 stored.append(req.body ?? Data())
+242 |                 received.add("put:\(off)")
+
+/Users/runner/work/Mantos_lang/Mantos_lang/Packages/MantosKit/Tests/MantosKitTests/WorkTests.swift:240:103: warning: reference to captured var 'stored' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+238 |                     return MockTransport.json(409, #"{"offset":\#(stored.count)}"#)
+239 |                 }
+240 |                 guard off == Int64(stored.count) else { return MockTransport.json(409, #"{"offset":\#(stored.count)}"#) }
+    |                                                                                                       `- warning: reference to captured var 'stored' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+241 |                 stored.append(req.body ?? Data())
+242 |                 received.add("put:\(off)")
+
+/Users/runner/work/Mantos_lang/Mantos_lang/Packages/MantosKit/Tests/MantosKitTests/WorkTests.swift:241:17: warning: mutation of captured var 'stored' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+239 |                 }
+240 |                 guard off == Int64(stored.count) else { return MockTransport.json(409, #"{"offset":\#(stored.count)}"#) }
+241 |                 stored.append(req.body ?? Data())
+    |                 `- warning: mutation of captured var 'stored' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+242 |                 received.add("put:\(off)")
+243 |                 return MockTransport.json(200, #"{"offset":\#(stored.count)}"#)
+
+/Users/runner/work/Mantos_lang/Mantos_lang/Packages/MantosKit/Tests/MantosKitTests/WorkTests.swift:243:63: warning: reference to captured var 'stored' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+241 |                 stored.append(req.body ?? Data())
+242 |                 received.add("put:\(off)")
+243 |                 return MockTransport.json(200, #"{"offset":\#(stored.count)}"#)
+    |                                                               `- warning: reference to captured var 'stored' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+244 |             }
+245 |             if req.method == "GET" && path.hasSuffix("/v1/uploads/upl_1") {
+
+/Users/runner/work/Mantos_lang/Mantos_lang/Packages/MantosKit/Tests/MantosKitTests/WorkTests.swift:246:83: warning: reference to captured var 'stored' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+244 |             }
+245 |             if req.method == "GET" && path.hasSuffix("/v1/uploads/upl_1") {
+246 |                 return MockTransport.json(200, #"{"upload_id":"upl_1","offset":\#(stored.count)}"#)
+    |                                                                                   `- warning: reference to captured var 'stored' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+247 |             }
+248 |             if req.method == "POST" && path.hasSuffix("/complete") {
+
+/Users/runner/work/Mantos_lang/Mantos_lang/Packages/MantosKit/Tests/MantosKitTests/WorkTests.swift:249:61: warning: reference to captured var 'stored' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+247 |             }
+248 |             if req.method == "POST" && path.hasSuffix("/complete") {
+249 |                 received.add("complete:" + String(decoding: stored, as: UTF8.self))
+    |                                                             `- warning: reference to captured var 'stored' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+250 |                 return MockTransport.json(201, #"{"id":"file_1","filename":"f.txt","bytes":\#(stored.count),"purpose":"work"}"#)
+251 |             }
+
+/Users/runner/work/Mantos_lang/Mantos_lang/Packages/MantosKit/Tests/MantosKitTests/WorkTests.swift:250:95: warning: reference to captured var 'stored' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+248 |             if req.method == "POST" && path.hasSuffix("/complete") {
+249 |                 received.add("complete:" + String(decoding: stored, as: UTF8.self))
+250 |                 return MockTransport.json(201, #"{"id":"file_1","filename":"f.txt","bytes":\#(stored.count),"purpose":"work"}"#)
+    |                                                                                               `- warning: reference to captured var 'stored' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+251 |             }
+252 |             return MockTransport.json(404, #"{"error":{"code":"not_found","message":"x"}}"#)
+
+[#SendableClosureCaptures]: <https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures>
+[30/33] Emitting module MantosKitPackageTests
+[31/33] Compiling MantosKitPackageTests runner.swift
+[31/33] Write Objects.LinkFileList
+[32/33] Linking MantosKitPackageTests
+Build complete! (39.62s)
+Test Suite 'All tests' started at 2026-12-06 20:41:41.227.
+Test Suite 'MantosKitPackageTests.xctest' started at 2026-12-06 20:41:41.232.
+Test Suite 'ChatStreamTests' started at 2026-12-06 20:41:41.232.
+Test Case '-[MantosKitTests.ChatStreamTests testCancellingTheReaderClosesTheConnection]' started.
+Test Case '-[MantosKitTests.ChatStreamTests testCancellingTheReaderClosesTheConnection]' passed (0.065 seconds).
+Test Case '-[MantosKitTests.ChatStreamTests testDeltasArriveInOrderEvenWhenChunksSplitMidEvent]' started.
+Test Case '-[MantosKitTests.ChatStreamTests testDeltasArriveInOrderEvenWhenChunksSplitMidEvent]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.ChatStreamTests testErrorEventFromServer]' started.
+Test Case '-[MantosKitTests.ChatStreamTests testErrorEventFromServer]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.ChatStreamTests testHTTPErrorBeforeStream]' started.
+Test Case '-[MantosKitTests.ChatStreamTests testHTTPErrorBeforeStream]' passed (0.000 seconds).
+Test Case '-[MantosKitTests.ChatStreamTests testNetworkErrorMidStreamPropagates]' started.
+Test Case '-[MantosKitTests.ChatStreamTests testNetworkErrorMidStreamPropagates]' passed (0.000 seconds).
+Test Case '-[MantosKitTests.ChatStreamTests testNoKeyFailsBeforeAnyRequest]' started.
+Test Case '-[MantosKitTests.ChatStreamTests testNoKeyFailsBeforeAnyRequest]' passed (0.000 seconds).
+Test Case '-[MantosKitTests.ChatStreamTests testStreamCutBeforeDoneIsAnErrorNotACompleteAnswer]' started.
+Test Case '-[MantosKitTests.ChatStreamTests testStreamCutBeforeDoneIsAnErrorNotACompleteAnswer]' passed (0.000 seconds).
+Test Suite 'ChatStreamTests' passed at 2026-12-06 20:41:41.302.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.069 (0.070) seconds
+Test Suite 'ClientRequestTests' started at 2026-12-06 20:41:41.302.
+Test Case '-[MantosKitTests.ClientRequestTests testBaseURLPathPrefixPreserved]' started.
+Test Case '-[MantosKitTests.ClientRequestTests testBaseURLPathPrefixPreserved]' passed (0.000 seconds).
+Test Case '-[MantosKitTests.ClientRequestTests testCancelJob]' started.
+Test Case '-[MantosKitTests.ClientRequestTests testCancelJob]' passed (0.006 seconds).
+Test Case '-[MantosKitTests.ClientRequestTests testChatNonStreaming]' started.
+Test Case '-[MantosKitTests.ClientRequestTests testChatNonStreaming]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.ClientRequestTests testCreateJobSendsIdempotencyKeyAndBody]' started.
+Test Case '-[MantosKitTests.ClientRequestTests testCreateJobSendsIdempotencyKeyAndBody]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.ClientRequestTests testGarbageResponseIsInvalidResponse]' started.
+Test Case '-[MantosKitTests.ClientRequestTests testGarbageResponseIsInvalidResponse]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.ClientRequestTests testHealthRequestShapeAndAuth]' started.
+Test Case '-[MantosKitTests.ClientRequestTests testHealthRequestShapeAndAuth]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.ClientRequestTests testHTTPErrorsMapped]' started.
+Test Case '-[MantosKitTests.ClientRequestTests testHTTPErrorsMapped]' passed (0.000 seconds).
+Test Case '-[MantosKitTests.ClientRequestTests testListJobsQuery]' started.
+Test Case '-[MantosKitTests.ClientRequestTests testListJobsQuery]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.ClientRequestTests testNoKeyMeansNotConfiguredAndNoNetworkCall]' started.
+Test Case '-[MantosKitTests.ClientRequestTests testNoKeyMeansNotConfiguredAndNoNetworkCall]' passed (0.000 seconds).
+Test Case '-[MantosKitTests.ClientRequestTests testPathAndQueryEncoding]' started.
+Test Case '-[MantosKitTests.ClientRequestTests testPathAndQueryEncoding]' passed (0.000 seconds).
+Test Suite 'ClientRequestTests' passed at 2026-12-06 20:41:41.316.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.012 (0.013) seconds
+Test Suite 'ConfigTests' started at 2026-12-06 20:41:41.316.
+Test Case '-[MantosKitTests.ConfigTests testHTTPRejected]' started.
+Test Case '-[MantosKitTests.ConfigTests testHTTPRejected]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.ConfigTests testHTTPSAccepted]' started.
+Test Case '-[MantosKitTests.ConfigTests testHTTPSAccepted]' passed (0.000 seconds).
+Test Case '-[MantosKitTests.ConfigTests testInMemorySecretStore]' started.
+Test Case '-[MantosKitTests.ConfigTests testInMemorySecretStore]' passed (0.000 seconds).
+Test Case '-[MantosKitTests.ConfigTests testJunkRejected]' started.
+Test Case '-[MantosKitTests.ConfigTests testJunkRejected]' passed (0.002 seconds).
+Test Case '-[MantosKitTests.ConfigTests testKeychainRoundTrip]' started.
+Test Case '-[MantosKitTests.ConfigTests testKeychainRoundTrip]' passed (0.088 seconds).
+Test Case '-[MantosKitTests.ConfigTests testLoopbackOnlyWhenExplicitlyAllowed]' started.
+Test Case '-[MantosKitTests.ConfigTests testLoopbackOnlyWhenExplicitlyAllowed]' passed (0.001 seconds).
+Test Suite 'ConfigTests' passed at 2026-12-06 20:41:41.410.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.093 (0.094) seconds
+Test Suite 'ContextTests' started at 2026-12-06 20:41:41.410.
+Test Case '-[MantosKitTests.ContextTests testKeepsSystemAndNewestWithinBudget]' started.
+Test Case '-[MantosKitTests.ContextTests testKeepsSystemAndNewestWithinBudget]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.ContextTests testNewMessageAlwaysIncludedEvenIfHuge]' started.
+Test Case '-[MantosKitTests.ContextTests testNewMessageAlwaysIncludedEvenIfHuge]' passed (0.000 seconds).
+Test Case '-[MantosKitTests.ContextTests testPromptPacker]' started.
+Test Case '-[MantosKitTests.ContextTests testPromptPacker]' passed (0.000 seconds).
+Test Case '-[MantosKitTests.ContextTests testSkipsEmptyFailedAndKeepsAttachmentsFileIds]' started.
+Test Case '-[MantosKitTests.ContextTests testSkipsEmptyFailedAndKeepsAttachmentsFileIds]' passed (0.000 seconds).
+Test Suite 'ContextTests' passed at 2026-12-06 20:41:41.413.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.003) seconds
+Test Suite 'ConversationStoreTests' started at 2026-12-06 20:41:41.413.
+Test Case '-[MantosKitTests.ConversationStoreTests testCorruptConversationFileDoesNotCrashList]' started.
+Test Case '-[MantosKitTests.ConversationStoreTests testCorruptConversationFileDoesNotCrashList]' passed (0.012 seconds).
+Test Case '-[MantosKitTests.ConversationStoreTests testCorruptIndexIsRebuilt]' started.
+Test Case '-[MantosKitTests.ConversationStoreTests testCorruptIndexIsRebuilt]' passed (0.013 seconds).
+Test Case '-[MantosKitTests.ConversationStoreTests testPersistsAcrossInstances]' started.
+Test Case '-[MantosKitTests.ConversationStoreTests testPersistsAcrossInstances]' passed (0.008 seconds).
+Test Case '-[MantosKitTests.ConversationStoreTests testSaveLoadListDelete]' started.
+Test Case '-[MantosKitTests.ConversationStoreTests testSaveLoadListDelete]' passed (0.012 seconds).
+Test Case '-[MantosKitTests.ConversationStoreTests testSearchAndRenameAndOrdering]' started.
+Test Case '-[MantosKitTests.ConversationStoreTests testSearchAndRenameAndOrdering]' passed (0.012 seconds).
+Test Case '-[MantosKitTests.ConversationStoreTests testStreamingMessageBecomesInterruptedAfterRelaunch]' started.
+Test Case '-[MantosKitTests.ConversationStoreTests testStreamingMessageBecomesInterruptedAfterRelaunch]' passed (0.005 seconds).
+Test Case '-[MantosKitTests.ConversationStoreTests testTitleMaking]' started.
+Test Case '-[MantosKitTests.ConversationStoreTests testTitleMaking]' passed (0.001 seconds).
+Test Suite 'ConversationStoreTests' passed at 2026-12-06 20:41:41.477.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.062 (0.064) seconds
+Test Suite 'ErrorAndBackoffTests' started at 2026-12-06 20:41:41.477.
+Test Case '-[MantosKitTests.ErrorAndBackoffTests testBackoffGrowsAndCaps]' started.
+Test Case '-[MantosKitTests.ErrorAndBackoffTests testBackoffGrowsAndCaps]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.ErrorAndBackoffTests testConnectionStatus]' started.
+Test Case '-[MantosKitTests.ErrorAndBackoffTests testConnectionStatus]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.ErrorAndBackoffTests testGenericServerErrorDoesNotLeakBody]' started.
+Test Case '-[MantosKitTests.ErrorAndBackoffTests testGenericServerErrorDoesNotLeakBody]' passed (0.000 seconds).
+Test Case '-[MantosKitTests.ErrorAndBackoffTests testServerBodyParsed]' started.
+Test Case '-[MantosKitTests.ErrorAndBackoffTests testServerBodyParsed]' passed (0.000 seconds).
+Test Case '-[MantosKitTests.ErrorAndBackoffTests testStatusMapping]' started.
+Test Case '-[MantosKitTests.ErrorAndBackoffTests testStatusMapping]' passed (0.000 seconds).
+Test Case '-[MantosKitTests.ErrorAndBackoffTests testUnreachableMessageHasNoTechDetails]' started.
+Test Case '-[MantosKitTests.ErrorAndBackoffTests testUnreachableMessageHasNoTechDetails]' passed (0.000 seconds).
+Test Suite 'ErrorAndBackoffTests' passed at 2026-12-06 20:41:41.480.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+Test Suite 'EventLogTests' started at 2026-12-06 20:41:41.480.
+Test Case '-[MantosKitTests.EventLogTests testDedupeAndOrder]' started.
+Test Case '-[MantosKitTests.EventLogTests testDedupeAndOrder]' passed (0.000 seconds).
+Test Case '-[MantosKitTests.EventLogTests testGapDetectedAndNotApplied]' started.
+Test Case '-[MantosKitTests.EventLogTests testGapDetectedAndNotApplied]' passed (0.000 seconds).
+Test Case '-[MantosKitTests.EventLogTests testProjection]' started.
+Test Case '-[MantosKitTests.EventLogTests testProjection]' passed (0.000 seconds).
+Test Suite 'EventLogTests' passed at 2026-12-06 20:41:41.482.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'JobCacheTests' started at 2026-12-06 20:41:41.482.
+Test Case '-[MantosKitTests.JobCacheTests testAppendDedupeAndReload]' started.
+Test Case '-[MantosKitTests.JobCacheTests testAppendDedupeAndReload]' passed (0.003 seconds).
+Test Case '-[MantosKitTests.JobCacheTests testJobsSnapshotAndPrune]' started.
+Test Case '-[MantosKitTests.JobCacheTests testJobsSnapshotAndPrune]' passed (0.010 seconds).
+Test Case '-[MantosKitTests.JobCacheTests testMissingOrCorruptFilesAreHandled]' started.
+Test Case '-[MantosKitTests.JobCacheTests testMissingOrCorruptFilesAreHandled]' passed (0.002 seconds).
+Test Case '-[MantosKitTests.JobCacheTests testTruncationKeepsNewestAndLastSeq]' started.
+Test Case '-[MantosKitTests.JobCacheTests testTruncationKeepsNewestAndLastSeq]' passed (0.001 seconds).
+Test Suite 'JobCacheTests' passed at 2026-12-06 20:41:41.498.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.016 (0.017) seconds
+Test Suite 'JobFollowerTests' started at 2026-12-06 20:41:41.498.
+Test Case '-[MantosKitTests.JobFollowerTests testBackoffDelaysGrow]' started.
+Test Case '-[MantosKitTests.JobFollowerTests testBackoffDelaysGrow]' passed (1.030 seconds).
+Test Case '-[MantosKitTests.JobFollowerTests testCancellationStopsTheLoop]' started.
+Test Case '-[MantosKitTests.JobFollowerTests testCancellationStopsTheLoop]' passed (0.087 seconds).
+Test Case '-[MantosKitTests.JobFollowerTests testEventsExpiredIsFatal]' started.
+Test Case '-[MantosKitTests.JobFollowerTests testEventsExpiredIsFatal]' passed (0.038 seconds).
+Test Case '-[MantosKitTests.JobFollowerTests testFallsBackToPollingWhenStreamKeepsFailing]' started.
+Test Case '-[MantosKitTests.JobFollowerTests testFallsBackToPollingWhenStreamKeepsFailing]' passed (0.017 seconds).
+Test Case '-[MantosKitTests.JobFollowerTests testGapTriggersCatchUpFromREST]' started.
+Test Case '-[MantosKitTests.JobFollowerTests testGapTriggersCatchUpFromREST]' passed (0.047 seconds).
+Test Case '-[MantosKitTests.JobFollowerTests testResumesFromLastSeqAfterDisconnectWithoutDuplicates]' started.
+Test Case '-[MantosKitTests.JobFollowerTests testResumesFromLastSeqAfterDisconnectWithoutDuplicates]' passed (0.051 seconds).
+Test Case '-[MantosKitTests.JobFollowerTests testStartsFromSavedSeqAfterAppRestart]' started.
+Test Case '-[MantosKitTests.JobFollowerTests testStartsFromSavedSeqAfterAppRestart]' passed (0.038 seconds).
+Test Case '-[MantosKitTests.JobFollowerTests testStreamsToDoneAndFinishes]' started.
+Test Case '-[MantosKitTests.JobFollowerTests testStreamsToDoneAndFinishes]' passed (0.053 seconds).
+Test Case '-[MantosKitTests.JobFollowerTests testUnauthorizedStopsWithoutRetry]' started.
+Test Case '-[MantosKitTests.JobFollowerTests testUnauthorizedStopsWithoutRetry]' passed (0.054 seconds).
+Test Suite 'JobFollowerTests' passed at 2026-12-06 20:41:42.917.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 1.415 (1.419) seconds
+Test Suite 'JobStreamClientTests' started at 2026-12-06 20:41:42.918.
+Test Case '-[MantosKitTests.JobStreamClientTests test410MapsToEventsExpired]' started.
+Test Case '-[MantosKitTests.JobStreamClientTests test410MapsToEventsExpired]' passed (0.002 seconds).
+Test Case '-[MantosKitTests.JobStreamClientTests testEventsPage]' started.
+Test Case '-[MantosKitTests.JobStreamClientTests testEventsPage]' passed (0.003 seconds).
+Test Case '-[MantosKitTests.JobStreamClientTests testStreamParsesEventsAndEnd]' started.
+Test Case '-[MantosKitTests.JobStreamClientTests testStreamParsesEventsAndEnd]' passed (0.003 seconds).
+Test Suite 'JobStreamClientTests' passed at 2026-12-06 20:41:42.927.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.009 (0.010) seconds
+Test Suite 'MessageSegmentsTests' started at 2026-12-06 20:41:42.928.
+Test Case '-[MantosKitTests.MessageSegmentsTests testCodeBlockWithLanguage]' started.
+Test Case '-[MantosKitTests.MessageSegmentsTests testCodeBlockWithLanguage]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.MessageSegmentsTests testCodeBlockWithoutLanguage]' started.
+Test Case '-[MantosKitTests.MessageSegmentsTests testCodeBlockWithoutLanguage]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.MessageSegmentsTests testCodeInsideThinkIsNotSplit]' started.
+Test Case '-[MantosKitTests.MessageSegmentsTests testCodeInsideThinkIsNotSplit]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.MessageSegmentsTests testEveryPrefixOfAStreamingAnswerParsesWithoutCrash]' started.
+Test Case '-[MantosKitTests.MessageSegmentsTests testEveryPrefixOfAStreamingAnswerParsesWithoutCrash]' passed (0.002 seconds).
+Test Case '-[MantosKitTests.MessageSegmentsTests testMultipleBlocksKeepOrder]' started.
+Test Case '-[MantosKitTests.MessageSegmentsTests testMultipleBlocksKeepOrder]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.MessageSegmentsTests testOpenCodeBlockWhileStreaming]' started.
+Test Case '-[MantosKitTests.MessageSegmentsTests testOpenCodeBlockWhileStreaming]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.MessageSegmentsTests testPlainText]' started.
+Test Case '-[MantosKitTests.MessageSegmentsTests testPlainText]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.MessageSegmentsTests testThinkBlocks]' started.
+Test Case '-[MantosKitTests.MessageSegmentsTests testThinkBlocks]' passed (0.001 seconds).
+Test Suite 'MessageSegmentsTests' passed at 2026-12-06 20:41:42.937.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.006 (0.009) seconds
+Test Suite 'ModelDecodingTests' started at 2026-12-06 20:41:42.937.
+Test Case '-[MantosKitTests.ModelDecodingTests testChatRequestEncoding]' started.
+Test Case '-[MantosKitTests.ModelDecodingTests testChatRequestEncoding]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.ModelDecodingTests testHealthAndDates]' started.
+Test Case '-[MantosKitTests.ModelDecodingTests testHealthAndDates]' passed (0.002 seconds).
+Test Case '-[MantosKitTests.ModelDecodingTests testJobDecodingWithFractionalAndPlainDates]' started.
+Test Case '-[MantosKitTests.ModelDecodingTests testJobDecodingWithFractionalAndPlainDates]' passed (0.003 seconds).
+Test Case '-[MantosKitTests.ModelDecodingTests testJobStatusHelpers]' started.
+Test Case '-[MantosKitTests.ModelDecodingTests testJobStatusHelpers]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.ModelDecodingTests testUnknownEventTypeDoesNotBreakDecoding]' started.
+Test Case '-[MantosKitTests.ModelDecodingTests testUnknownEventTypeDoesNotBreakDecoding]' passed (0.002 seconds).
+Test Suite 'ModelDecodingTests' passed at 2026-12-06 20:41:42.947.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.009 (0.010) seconds
+Test Suite 'SHA256Tests' started at 2026-12-06 20:41:42.947.
+Test Case '-[MantosKitTests.SHA256Tests testMillionA]' started.
+Test Case '-[MantosKitTests.SHA256Tests testMillionA]' passed (0.514 seconds).
+Test Case '-[MantosKitTests.SHA256Tests testStreamingEqualsOneShot]' started.
+Test Case '-[MantosKitTests.SHA256Tests testStreamingEqualsOneShot]' passed (0.014 seconds).
+Test Case '-[MantosKitTests.SHA256Tests testVectors]' started.
+Test Case '-[MantosKitTests.SHA256Tests testVectors]' passed (0.000 seconds).
+Test Suite 'SHA256Tests' passed at 2026-12-06 20:41:43.477.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.529 (0.530) seconds
+Test Suite 'SSEParserTests' started at 2026-12-06 20:41:43.477.
+Test Case '-[MantosKitTests.SSEParserTests testBOMAndNoSpaceAfterColon]' started.
+Test Case '-[MantosKitTests.SSEParserTests testBOMAndNoSpaceAfterColon]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.SSEParserTests testChunkBoundariesAnywhere]' started.
+Test Case '-[MantosKitTests.SSEParserTests testChunkBoundariesAnywhere]' passed (0.007 seconds).
+Test Case '-[MantosKitTests.SSEParserTests testCommentsAndPingIgnored]' started.
+Test Case '-[MantosKitTests.SSEParserTests testCommentsAndPingIgnored]' passed (0.000 seconds).
+Test Case '-[MantosKitTests.SSEParserTests testCRLFAndCR]' started.
+Test Case '-[MantosKitTests.SSEParserTests testCRLFAndCR]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.SSEParserTests testCRLFSplitAcrossChunks]' started.
+Test Case '-[MantosKitTests.SSEParserTests testCRLFSplitAcrossChunks]' passed (0.000 seconds).
+Test Case '-[MantosKitTests.SSEParserTests testEventWithoutData]' started.
+Test Case '-[MantosKitTests.SSEParserTests testEventWithoutData]' passed (0.000 seconds).
+Test Case '-[MantosKitTests.SSEParserTests testIncompleteEventIsNotDispatchedOnReset]' started.
+Test Case '-[MantosKitTests.SSEParserTests testIncompleteEventIsNotDispatchedOnReset]' passed (0.002 seconds).
+Test Case '-[MantosKitTests.SSEParserTests testLastIDTracked]' started.
+Test Case '-[MantosKitTests.SSEParserTests testLastIDTracked]' passed (0.000 seconds).
+Test Case '-[MantosKitTests.SSEParserTests testMultiLineData]' started.
+Test Case '-[MantosKitTests.SSEParserTests testMultiLineData]' passed (0.000 seconds).
+Test Case '-[MantosKitTests.SSEParserTests testSimpleEvent]' started.
+Test Case '-[MantosKitTests.SSEParserTests testSimpleEvent]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.SSEParserTests testUTF8SplitInsideCharacter]' started.
+Test Case '-[MantosKitTests.SSEParserTests testUTF8SplitInsideCharacter]' passed (0.000 seconds).
+Test Suite 'SSEParserTests' passed at 2026-12-06 20:41:43.492.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.013 (0.016) seconds
+Test Suite 'UploaderTests' started at 2026-12-06 20:41:43.492.
+Test Case '-[MantosKitTests.UploaderTests testFileSourceReadsInPartsAndHashesStreaming]' started.
+Test Case '-[MantosKitTests.UploaderTests testFileSourceReadsInPartsAndHashesStreaming]' passed (0.513 seconds).
+Test Case '-[MantosKitTests.UploaderTests testGivesUpAfterRepeatedFailures]' started.
+Test Case '-[MantosKitTests.UploaderTests testGivesUpAfterRepeatedFailures]' passed (0.002 seconds).
+Test Case '-[MantosKitTests.UploaderTests testRejectsOversizedFileBeforeAnyRequest]' started.
+Test Case '-[MantosKitTests.UploaderTests testRejectsOversizedFileBeforeAnyRequest]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.UploaderTests testResumesAfterNetworkDrop]' started.
+Test Case '-[MantosKitTests.UploaderTests testResumesAfterNetworkDrop]' passed (0.003 seconds).
+Test Case '-[MantosKitTests.UploaderTests testServerOffsetConflictIsHonoured]' started.
+Test Case '-[MantosKitTests.UploaderTests testServerOffsetConflictIsHonoured]' passed (0.001 seconds).
+Test Case '-[MantosKitTests.UploaderTests testUploadsInChunksWithHashAndProgress]' started.
+Test Case '-[MantosKitTests.UploaderTests testUploadsInChunksWithHashAndProgress]' passed (0.001 seconds).
+Test Suite 'UploaderTests' passed at 2026-12-06 20:41:44.016.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.522 (0.523) seconds
+Test Suite 'MantosKitPackageTests.xctest' passed at 2026-12-06 20:41:44.016.
+	 Executed 92 tests, with 0 failures (0 unexpected) in 2.759 (2.784) seconds
+Test Suite 'All tests' passed at 2026-12-06 20:41:44.016.
+	 Executed 92 tests, with 0 failures (0 unexpected) in 2.759 (2.789) seconds
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
